@@ -1,0 +1,25 @@
+日语日常 PWA · 在线语音与离线缓存
+
+本版已完成：
+1. 移除不稳定的手机系统 TTS 播放逻辑。
+2. 点击日语内容时，向个人语音 Worker 请求 MP3。
+3. 首次成功播放后，将 MP3 保存到本机 IndexedDB；后续优先播放缓存，离线可用。
+4. 女性 voice: ja-JP-Neural2-B；男性 voice: ja-JP-Neural2-C。
+5. Service Worker 缓存版本升级到 v2。
+
+尚需一次性部署语音服务后才能真正联网生成：
+A. 在 Google Cloud 创建项目，启用 Cloud Text-to-Speech API，并建立 API key。Google 要求项目启用结算；标准语音有每月免费字符额度，超过免费额度可能收费。建议给 API key 限制只能调用 Cloud Text-to-Speech API，并设置配额/预算提醒。
+B. 在 Cloudflare Workers 新建 Worker，把 cloudflare-worker.js 内容粘贴进去。
+C. 在 Worker 设置 Secrets：
+   GOOGLE_TTS_API_KEY = Google Cloud API key
+   APP_TOKEN = 自己生成的一串长随机口令（不要发给别人）
+D. 发布 Worker，复制其 URL。
+E. 在 PWA「我的」页面填写 Worker URL 和同一 APP_TOKEN，保存。
+
+说明：GitHub Pages 是静态托管，不能安全保存 Google API key；因此 API key 只放在 Cloudflare Worker Secret 中，不放进公开网页代码。PWA 的访问口令只保存在本机浏览器。
+
+Google 官方文档：
+https://cloud.google.com/text-to-speech
+https://cloud.google.com/text-to-speech/pricing
+https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types
+Cloudflare Workers 文档：https://developers.cloudflare.com/workers/
